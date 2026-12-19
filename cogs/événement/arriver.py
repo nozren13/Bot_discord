@@ -1,16 +1,17 @@
 import discord
-import io
-from PIL import Image, ImageDraw
+import os
+from PIL import Image, ImageDraw, ImageFont
+
 from discord.ext import commands
+from pathlib import Path
 
 class ArriverCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    async def circle_avatar(self, member : discord.Member):
-        filename = f"{member.name}.png"
-        path_user = f"./images/avatars/"+filename
-        await member.display_avatar.replace(size=128, format="png").save(path_user)
+    async def circle_avatar(self, member: discord.Member):
+        path_user = Path(f"./images/results/{member.name}.png")
+        await member.display_avatar.replace(size=256, format="png").save(path_user)
 
         user_avatar =  Image.open(path_user).convert("RGBA")
 
@@ -32,18 +33,34 @@ class ArriverCog(commands.Cog):
 
         avatar.save(path_user, 'PNG')
 
-    async def image_arriver(self, ):
-        # J'en suis ici
-        # Je sais pas si je dois récupérer l'image par la fonction ou par le module 'Image' 
-        return
+        return path_user
+
+    async def image_arriver_cree(self, path_user, member: discord.Member):
+        path_image = Path("./images/results/arriver.png")
+        arriver_image = Image.open("./images/models/arriver.png")
+        draw =ImageDraw.Draw(arriver_image)
+        font = ImageFont.load_default()
+        avatar = Image.open(path_user)
+
+        largeur_image, longeur_image = arriver_image.size
+        largeur_user, longeur_user = avatar.size
+
+        box_avatar = (largeur_image//2-largeur_user,longeur_image//2-longeur_user//2)
+        arriver_image.paste(avatar,box_avatar,avatar)
+
+        draw.text((largeur_image//2, largeur_image//2),member.name, fill=(255,255,255), font=font)
+
+        arriver_image.save(path_image, 'PNG')
 
     @commands.Cog.listener()
     async def on_member_join(self, member : discord.Member):
-        avatar = await self.circle_avatar(member)
+        path_user = await self.circle_avatar(member)
+        await self.image_arriver_cree(path_user, member)
+        image_arriver = discord.File("./images/results/arriver.png")
 
         channel = member.guild.get_channel(1562765027327483934)
 
-        await channel.send(file=avatar)
+        await channel.send(file=image_arriver)
         return
 
 async def setup(bot):
