@@ -8,7 +8,7 @@ from discord.ext import commands
 class ArriverCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.channel_bienvenue = 1562765027327483934
+        self.channel_bienvenue = 1584574581744603267
         self.path = "./images/results/"
         self.path_err = "./images/err/Erreur.png"
 
@@ -16,7 +16,7 @@ class ArriverCog(commands.Cog):
         path_user = self.path+f"{member.name}.png"
         avatar_bytes = await member.display_avatar.replace(size=256, format="png").read() # Sauvegarde l'avatar dans le chemin utilisé 
 
-        user_avatar =  Image.open(BytesIO(avatar_bytes)).convert("RGBA") if os.path.exists(path_user) else Image.open(self.path_err) # Récupere l'avatar
+        user_avatar =  Image.open(BytesIO(avatar_bytes)).convert("RGBA") if member.avatar is not None else Image.open(self.path_err).resize(256) # Récupere l'avatar
 
         width, height = user_avatar.size # Récupere la taille
         size = min(width, height)

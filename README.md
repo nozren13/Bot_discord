@@ -6,6 +6,8 @@ Voici le models d'un bot discord complet ou presque, vous pouvez le modifer ajou
 
 ## Fonctionnalités
 
+- Message d'arrivé / départ
+
 ## Prérequis
 
 - Python 3.14.10

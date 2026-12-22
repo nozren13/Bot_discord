@@ -23,6 +23,13 @@ bot = MonBot(command_prefix="/", intents = intents)
 @bot.event
 async def on_ready():
   print(f"Connecté en tant que {bot.user}")
+  opus_path = Path(discord.__file__).parent / "bin" / "libopus-0.x64.dll"
+  try:
+    discord.opus.load_opus(str(opus_path))
+    print("Opus chargé :", discord.opus.is_loaded())
+  except Exception as e:
+      print("Erreur Opus :", repr(e))
+  
   try:
     synced = await bot.tree.sync()
     print(f"{len(synced)} commande(s) synchronisée(s)")
